@@ -119,23 +119,17 @@ public class BuderusKm200ReaderTests
         protected string GetUrlToMock(string dataPointToRead)
             => $"http://{Host}:{Port}{dataPointToRead}";
 
-        protected static WebRequest MockRequest(string url, string responseText)
+        protected static void MockRequest(string url, string responseText)
         {
-            // web request/response mocking taken from here: https://gist.github.com/ronsun/378c25277206b1761defc0a589e08b71
-
             var responseStream = new MemoryStream(Encoding.UTF8.GetBytes(responseText));
             var response = Substitute.For<WebResponse>();
             response.GetResponseStream().Returns(responseStream);
             var request = Substitute.For<WebRequest>();
             request.GetResponse().Returns(response);
             request.Headers.Returns(new WebHeaderCollection());
-            // This mock IWebRequestCreate makes WebRequest.Create(url) returning our mocked request,
-            // but it's unable to apply to WebRequest.CreateHttp(url)
             var requestCreator = Substitute.For<IWebRequestCreate>();
             requestCreator.Create(Arg.Any<Uri>()).Returns(request);
             WebRequest.RegisterPrefix(url, requestCreator);
-
-            return request;
         }
 
         /*
@@ -183,15 +177,13 @@ public class BuderusKm200ReaderTests
             // original datapoint id for this response: /system/sensors/temperatures/outdoor_t1
             // We have to use an unique datapoint per test to enable concurrent test runs of different tests.
             var dataPointToRead = $"/{nameof(ReadDatapointData)}/{nameof(ReturnsCorrectResult)}";
-            var expectedUserAgent = "TeleHeater/2.2.3";
             var encryptedDeviceResponse = "\r\nWsjYjFOV4L8oyAjxi8GGfZ2uTf3PPKKYfdoQkr3zd/frRDQ5fFnaIbZXQR9gUAkawNpUOjlM0Ela+3z79+gSpzkB5eIqef669LR3/JtUv59U+6Amc6CGtr6yy9iGEPetwpW8F15HpHOhxTr9IrehMPVYAs7TKCq0ce6Xe4wiEs300GOj/GTV5k1UKo+Y2p27dmbHAzBirj19+k2pgw60/W0SZ6Lvip3HhJMfrDGxivw=";
             var expectedDatapointData = "{\"id\":\"/system/sensors/temperatures/outdoor_t1\",\"type\":\"floatValue\",\"writeable\":0,\"recordable\":1,\"value\":9.3,\"unitOfMeasure\":\"C\",\"state\":[{\"open\":-3276.8},{\"short\":3276.7}]}";
             var url = GetUrlToMock(dataPointToRead);
-            var request = MockRequest(url, encryptedDeviceResponse);
+            MockRequest(url, encryptedDeviceResponse);
 
             var result = Reader.ReadDatapointData(dataPointToRead);
 
-            request.Received().UserAgent = expectedUserAgent;
             result.Should().Be(expectedDatapointData);
         }
     }

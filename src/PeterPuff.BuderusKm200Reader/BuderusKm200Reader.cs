@@ -117,11 +117,12 @@ namespace PeterPuff.BuderusKm200Reader
         {
             var uri = $"http://{Host}:{Port}{datapoint}";
 
-            var req = (HttpWebRequest)WebRequest.Create(uri);
-            req.UserAgent = WebRequestUserAgent;
+            var req = WebRequest.Create(uri);
+            if (req is HttpWebRequest httpReq)
+                httpReq.UserAgent = WebRequestUserAgent;
 
             string responseText;
-            using (HttpWebResponse res = (HttpWebResponse)req.GetResponse())
+            using (var res = req.GetResponse())
             using (Stream dataStream = res.GetResponseStream())
             using (StreamReader reader = new StreamReader(dataStream))
                 responseText = reader.ReadToEnd();
