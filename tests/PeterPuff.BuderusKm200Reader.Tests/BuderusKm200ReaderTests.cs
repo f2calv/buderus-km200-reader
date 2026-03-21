@@ -119,20 +119,16 @@ public class BuderusKm200ReaderTests
         protected string GetUrlToMock(string dataPointToRead)
             => $"http://{Host}:{Port}{dataPointToRead}";
 
-        protected static HttpWebRequest MockRequest(string url, string responseText)
+        protected static WebRequest MockRequest(string url, string responseText)
         {
             // web request/response mocking taken from here: https://gist.github.com/ronsun/378c25277206b1761defc0a589e08b71
 
             var responseStream = new MemoryStream(Encoding.UTF8.GetBytes(responseText));
-            var response = Substitute.For<HttpWebResponse>();
+            var response = Substitute.For<WebResponse>();
             response.GetResponseStream().Returns(responseStream);
-            var request = Substitute.ForPartsOf<HttpWebRequest>();
-            request.When(request => request.GetResponse()).DoNotCallBase();
+            var request = Substitute.For<WebRequest>();
             request.GetResponse().Returns(response);
-            // Must init header collection here to avoid NullReferenceExcetpion while trying to access 
-            // ContentType or other properties dependent on private field '_HttpRequestHeaders' in framework.
-            // Headers also depend on it, thats why we init it via Headers.
-            request.Headers = new WebHeaderCollection();
+            request.Headers.Returns(new WebHeaderCollection());
             // This mock IWebRequestCreate makes WebRequest.Create(url) returning our mocked request,
             // but it's unable to apply to WebRequest.CreateHttp(url)
             var requestCreator = Substitute.For<IWebRequestCreate>();
