@@ -1,5 +1,4 @@
 ﻿using PeterPuff.BuderusKm200Reader;
-using System;
 
 if (args.Length != 4)
 {

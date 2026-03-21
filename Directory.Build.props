@@ -24,6 +24,7 @@
     <!-- Properties of all projects of this repo -->
     <PropertyGroup>
         <LangVersion>latest</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
         <Description>Provides functionality to read datapoint data from Buderus KM200 communication module.</Description>
         <Product>PeterPuff.BuderusKm200Reader</Product>
         <Company>PeterPuff</Company>
